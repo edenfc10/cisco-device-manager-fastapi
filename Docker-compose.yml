@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: cisco_db_container
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Eden770
+      POSTGRES_DB: cisco_db
+    ports: 
+       - "5432:5432"
+    volumes:
+       - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: fastapi_cisco_app
+    # הערה: בסביבת ייצור (Production), נוריד את הפורט 8000 כדי שכולם יעברו רק דרך NGINX
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_HOST: db
+
+  nginx:
+    image: nginx:latest
+    container_name: cisco_nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80" 
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
